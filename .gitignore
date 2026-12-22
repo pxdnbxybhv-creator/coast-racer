@@ -1,0 +1,7 @@
+# rebuilt by tools/, shipped as *.pack.json
+assets/*.bin
+tools/__pycache__/
+tools/min.html
+tools/flags.mjs
+.DS_Store
+node_modules/

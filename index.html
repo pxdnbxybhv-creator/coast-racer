@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>海岸环道 赛车</title>
+<meta name="claude:search" content="一款可在 iPad 浏览器里直接打开的 3D 海岸赛道赛车游戏。包含氮气加速、随速度变色的尾焰、撞击对抗，以及黄昏、晴日、夜雨初歇三种时段，八种车漆，比赛与计时两种模式，支持触控、键盘和手柄。画面按设备原生像素渲染，在支持的屏幕上输出 HDR。">
+<meta name="description" content="可在 iPad 浏览器里直接打开的 3D 海岸赛道赛车游戏：氮气加速、随速度变色的尾焰、撞击对抗，支持触控、键盘和手柄。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.webgpu.js","three/webgpu":"./vendor/three.webgpu.js","three/tsl":"./vendor/three.tsl.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="赛车画面"></canvas>
+
+<div id="hud" hidden>
+  <div class="tl">
+    <div class="pos" id="posBox"><b id="pos">1</b><i id="posN">/8</i></div>
+    <div class="lap"><span id="lap">第 1 圈</span></div>
+    <svg id="map" viewBox="-700 -450 1560 870" aria-hidden="true"><path class="o" d="M520 322L484 323L448 323L412 324L376 325L340 326L304 327L268 328L232 329L196 330L160 330L124 330L88 328L52 325L17 317L-16 304L-47 286L-75 263L-101 239L-132 220L-167 213L-203 214L-238 222L-272 235L-304 252L-334 272L-363 293L-393 313L-424 331L-457 345L-492 355L-527 358L-563 352L-594 335L-617 307L-632 275L-640 240L-640 204L-634 168L-624 134L-612 100L-600 66L-589 32L-577 -2L-566 -37L-555 -71L-544 -105L-534 -140L-524 -174L-513 -209L-500 -242L-483 -274L-460 -301L-430 -321L-395 -330L-359 -329L-324 -323L-288 -318L-252 -320L-217 -327L-182 -337L-148 -347L-112 -352L-77 -348L-45 -333L-22 -306L-8 -272L-2 -237L-0 -201L0 -165L1 -129L6 -93L24 -63L57 -52L86 -71L97 -105L98 -141L99 -177L103 -213L116 -246L140 -273L172 -288L208 -289L244 -288L280 -292L313 -304L343 -325L371 -347L401 -367L434 -382L469 -390L505 -391L540 -385L574 -373L605 -354L632 -330L654 -302L673 -272L692 -241L711 -211L733 -182L754 -153L771 -121L783 -87L792 -52L797 -17L799 19L800 55L800 91L798 127L796 163L792 199L784 234L768 266L742 290L709 304L673 312L638 316L602 319L566 321L530 322Z"/><path class="r" d="M520 322L484 323L448 323L412 324L376 325L340 326L304 327L268 328L232 329L196 330L160 330L124 330L88 328L52 325L17 317L-16 304L-47 286L-75 263L-101 239L-132 220L-167 213L-203 214L-238 222L-272 235L-304 252L-334 272L-363 293L-393 313L-424 331L-457 345L-492 355L-527 358L-563 352L-594 335L-617 307L-632 275L-640 240L-640 204L-634 168L-624 134L-612 100L-600 66L-589 32L-577 -2L-566 -37L-555 -71L-544 -105L-534 -140L-524 -174L-513 -209L-500 -242L-483 -274L-460 -301L-430 -321L-395 -330L-359 -329L-324 -323L-288 -318L-252 -320L-217 -327L-182 -337L-148 -347L-112 -352L-77 -348L-45 -333L-22 -306L-8 -272L-2 -237L-0 -201L0 -165L1 -129L6 -93L24 -63L57 -52L86 -71L97 -105L98 -141L99 -177L103 -213L116 -246L140 -273L172 -288L208 -289L244 -288L280 -292L313 -304L343 -325L371 -347L401 -367L434 -382L469 -390L505 -391L540 -385L574 -373L605 -354L632 -330L654 -302L673 -272L692 -241L711 -211L733 -182L754 -153L771 -121L783 -87L792 -52L797 -17L799 19L800 55L800 91L798 127L796 163L792 199L784 234L768 266L742 290L709 304L673 312L638 316L602 319L566 321L530 322Z"/><g id="dots"></g></svg>
+  </div>
+  <div class="tr">
+    <div class="times"><div><span>本圈</span><b id="tCur">0:00.000</b></div><div><span>最佳</span><b id="tBest">–</b></div></div>
+    <button id="bCam" class="ib" aria-label="切换镜头"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+    <button id="bPause" class="ib" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+  <div id="lights" class="lights" hidden><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="msg" class="msg" role="status"></div>
+  <div id="tags" aria-hidden="true"></div>
+  <div class="gauge"><div id="gain" class="gain"></div><div class="rpm" id="rpm"></div><div class="row"><b id="gear">1</b><b id="kmh">0</b><span>km/h</span></div><div class="bars"><div class="bn"><em>氮气</em><u><i id="nbar"></i></u></div><div id="armBox"><em>车身</em><u><i id="abar"></i></u></div></div></div>
+  <div id="touch">
+    <div id="steer" aria-label="转向"><div class="track"><i id="knob"></i></div><em id="steerHint">按住左侧，左右滑动转向</em></div>
+    <button id="hand" class="pd s">手刹</button>
+    <button id="brake" class="pd">刹车</button>
+    <button id="gas" class="pd g">油门</button>
+    <button id="nitro" class="pd n"><span>氮气</span></button>
+  </div>
+  <button id="bReset" class="chip" hidden>回到赛道</button>
+</div>
+
+<main id="menu" class="paper scroll" hidden>
+  <header><h1>海岸环道</h1><p>4.33 公里 · 隧道、高架桥与发夹弯</p></header>
+  <div class="opts" id="opts"></div>
+  <div class="cta"><button id="bStart" class="go">开始比赛</button><button id="bSet" class="gh">设置</button></div>
+</main>
+
+<div id="modal" class="modal" hidden><section class="paper scroll" id="sheet" role="dialog" aria-modal="true"></section></div>
+<div id="photo" hidden><button id="bPhotoX" class="chip">退出拍照</button><p>单指环绕，双指缩放。用 iPad 截屏即可保存。</p></div>
+<div id="fade"></div>
+
+<div id="load">
+  <svg viewBox="-700 -450 1560 870" aria-hidden="true"><path class="o" d="M520 322L484 323L448 323L412 324L376 325L340 326L304 327L268 328L232 329L196 330L160 330L124 330L88 328L52 325L17 317L-16 304L-47 286L-75 263L-101 239L-132 220L-167 213L-203 214L-238 222L-272 235L-304 252L-334 272L-363 293L-393 313L-424 331L-457 345L-492 355L-527 358L-563 352L-594 335L-617 307L-632 275L-640 240L-640 204L-634 168L-624 134L-612 100L-600 66L-589 32L-577 -2L-566 -37L-555 -71L-544 -105L-534 -140L-524 -174L-513 -209L-500 -242L-483 -274L-460 -301L-430 -321L-395 -330L-359 -329L-324 -323L-288 -318L-252 -320L-217 -327L-182 -337L-148 -347L-112 -352L-77 -348L-45 -333L-22 -306L-8 -272L-2 -237L-0 -201L0 -165L1 -129L6 -93L24 -63L57 -52L86 -71L97 -105L98 -141L99 -177L103 -213L116 -246L140 -273L172 -288L208 -289L244 -288L280 -292L313 -304L343 -325L371 -347L401 -367L434 -382L469 -390L505 -391L540 -385L574 -373L605 -354L632 -330L654 -302L673 -272L692 -241L711 -211L733 -182L754 -153L771 -121L783 -87L792 -52L797 -17L799 19L800 55L800 91L798 127L796 163L792 199L784 234L768 266L742 290L709 304L673 312L638 316L602 319L566 321L530 322Z" pathLength="1"/><path class="r" id="loadPath" d="M520 322L484 323L448 323L412 324L376 325L340 326L304 327L268 328L232 329L196 330L160 330L124 330L88 328L52 325L17 317L-16 304L-47 286L-75 263L-101 239L-132 220L-167 213L-203 214L-238 222L-272 235L-304 252L-334 272L-363 293L-393 313L-424 331L-457 345L-492 355L-527 358L-563 352L-594 335L-617 307L-632 275L-640 240L-640 204L-634 168L-624 134L-612 100L-600 66L-589 32L-577 -2L-566 -37L-555 -71L-544 -105L-534 -140L-524 -174L-513 -209L-500 -242L-483 -274L-460 -301L-430 -321L-395 -330L-359 -329L-324 -323L-288 -318L-252 -320L-217 -327L-182 -337L-148 -347L-112 -352L-77 -348L-45 -333L-22 -306L-8 -272L-2 -237L-0 -201L0 -165L1 -129L6 -93L24 -63L57 -52L86 -71L97 -105L98 -141L99 -177L103 -213L116 -246L140 -273L172 -288L208 -289L244 -288L280 -292L313 -304L343 -325L371 -347L401 -367L434 -382L469 -390L505 -391L540 -385L574 -373L605 -354L632 -330L654 -302L673 -272L692 -241L711 -211L733 -182L754 -153L771 -121L783 -87L792 -52L797 -17L799 19L800 55L800 91L798 127L796 163L792 199L784 234L768 266L742 290L709 304L673 312L638 316L602 319L566 321L530 322Z" pathLength="1"/></svg>
+  <h1>海岸环道</h1>
+  <p id="loadMsg" role="status">正在载入赛道</p>
+</div>
+<script>window.addEventListener('error',function(e){var m=document.getElementById('loadMsg');if(m&&!window.__ready)m.textContent='载入失败：'+(e.message||'资源无法读取')+'。请刷新重试。'},true);window.addEventListener('unhandledrejection',function(e){var m=document.getElementById('loadMsg');if(m&&!window.__ready)m.textContent='载入失败：'+((e.reason&&e.reason.message)||e.reason)+'。请刷新重试。'});</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

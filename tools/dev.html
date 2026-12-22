@@ -1,0 +1,25 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.webgpu.js","three/webgpu":"../vendor/three.webgpu.js","three/tsl":"../vendor/three.tsl.js"}}</script>
+<canvas id="c"></canvas>
+<script type="module">
+import { THREE, T, G, U, loadTex, loadBin, loadJson, initHeight, heightAt } from '../js/core.js';
+import * as Sky from '../js/sky.js'; import * as Post from '../js/post.js'; import * as Tr from '../js/track.js'; import * as Road from '../js/road.js'; import * as Ter from '../js/terrain.js';
+const q=new URLSearchParams(location.search);const mode=q.get('m')||'sunset';const W=+q.get('w')||1200,H=+q.get('h')||900;
+window.addEventListener('unhandledrejection',e=>console.log('REJ',e.reason?.stack||e.reason));
+const base=document.baseURI;
+G.q={msaa:q.get('msaa')!=='0',shadow:2048,cascades:3,shadowFar:230,ssr:q.get('ssr')==='0'?0:1,blur:+(q.get('blur')??6),grass:1};
+const _f=window.fetch;window.fetch=(u,...a)=>_f(typeof u==='string'&&u.startsWith('assets/')?'../'+u:u,...a);
+const canvas=document.getElementById('c');canvas.width=W;canvas.height=H;canvas.style.width=W+'px';
+const r=G.renderer=new THREE.WebGPURenderer({canvas,antialias:false,forceWebGL:q.has('gl'),outputType:q.has('hdr')?THREE.HalfFloatType:undefined});
+await r.init();r.setPixelRatio(1);r.setSize(W,H,false);r.toneMapping=THREE.NoToneMapping;r.outputColorSpace=THREE.LinearSRGBColorSpace;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;
+r.backend.device?.addEventListener('uncapturederror',e=>console.log('GPUERR',e.error.message));console.log('backend',r.backend.isWebGPUBackend?'webgpu':'webgl');
+await Promise.all([loadTex('road','road.jpg',{aniso:8}),loadTex('wear','roadwear.jpg',{wrapS:THREE.ClampToEdgeWrapping,aniso:8}),loadTex('ground','ground.webp',{srgb:true}),loadTex('groundN','ground_n.jpg'),loadTex('rock','rock.webp',{srgb:true}),loadTex('rockN','rock_n.jpg'),loadTex('water1','water1.webp'),loadTex('water2','water2.webp'),loadTex('noise','noise.png'),loadTex('terrainN','terrain_n.jpg',{clamp:true}),loadTex('sunvis','sunvis.jpg',{clamp:true}),loadTex('mask','mask.jpg',{clamp:true}),loadTex('facade','facade.webp',{srgb:true}),loadTex('facadeN','facade_n.jpg'),loadTex('roof','roof.webp',{srgb:true}),loadTex('roofN','roof_n.jpg'),loadTex('ads','ads.webp',{srgb:true}),loadTex('crowd','crowd.webp',{srgb:true}),loadTex('flora','flora.webp',{srgb:true,clamp:true}),loadTex('floraA','flora_a.webp',{clamp:true}),loadTex('imp','imp.webp',{srgb:true,clamp:true}),loadTex('impN','imp_n.jpg',{clamp:true}),loadTex('tireSide','tire_side.jpg'),loadTex('tireTread','tire_tread.jpg'),loadBin('terrain','terrain.bin'),loadJson('terrain','terrain.json'),loadBin('height','height.bin'),loadJson('track','track.json'),loadBin('flora','flora.bin'),loadJson('flora','flora.json'),loadBin('plants','plants.bin'),loadJson('houses','houses.json'),loadBin('car','car.bin'),loadJson('car','car.json'),Sky.loadSky(mode)]);
+G.scene=new THREE.Scene();G.camera=new THREE.PerspectiveCamera(56,W/H,.2,9000);initHeight();Tr.initTrack();Post.create(W,H);
+const no=q.get('no')||'';Sky.buildSky(mode);if(!no.includes('o'))Sky.buildOcean();if(!no.includes('r'))Road.buildRoad();if(!no.includes('t'))Ter.buildTerrain();
+const ext=q.get('x')?.split(',')||[];window.X={};for(const f of ext){const M=await import('../js/'+f+'.js');X[f]=M;await M.devBuild?.();}
+Post.P.expo.value=U.exposure.value;if(q.has('hdr'))Post.P.peak.value=3;
+window.view=(s,l,h,yaw=0,pitch=-.05,fov=56,n=3,back=0)=>{const o=Tr.at(s,l),cam=G.camera;cam.fov=fov;cam.updateProjectionMatrix();cam.position.set(o.x,o.y+h,o.z);const a=Math.atan2(o.tz,o.tx)+yaw;cam.lookAt(o.x+Math.cos(a)*Math.cos(pitch),o.y+h+Math.sin(pitch),o.z+Math.sin(a)*Math.cos(pitch));return go(n)};
+window.eye=(x,y,z,tx,ty,tz,fov=56,n=3)=>{const cam=G.camera;cam.fov=fov;cam.updateProjectionMatrix();cam.position.set(x,y,z);cam.lookAt(tx,ty,tz);return go(n)};
+const vp=new THREE.Matrix4();window.go=async n=>{const dv=r.backend.device;for(let k=0;k<n;k++){const c=G.camera;c.updateMatrixWorld();c.matrixWorldInverse.copy(c.matrixWorld).invert();vp.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);U.curVP.value.copy(vp);if(k==0)U.prevVP.value.copy(vp);Post.P.invVP.value.copy(vp).invert();Post.P.prev.value.copy(U.prevVP.value);Post.P.camPos.value.copy(c.position);Post.P.px.value.set(W,H);Post.P.near.value=c.near;Post.P.far.value=c.far;for(const f of ext)X[f].devTick?.();const t=performance.now();Post.render(c);U.prevVP.value.copy(vp);U.time.value+=.016;if(dv)await dv.queue.onSubmittedWorkDone();await new Promise(r=>requestAnimationFrame(r));console.log('frame',k,(performance.now()-t|0)+'ms','calls',r.info.render.drawCalls,'tris',r.info.render.triangles)}};
+window.G=G;window.THREE=THREE;window.Tr=Tr;window.U=U;window.Post=Post;window.ready=true;console.log('READY');
+</script>
