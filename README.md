@@ -44,6 +44,17 @@ python3 -m http.server 8000
 - `vendor/`：three.js r187
 - `tools/`：素材生成脚本和测试工具，游戏运行时不需要
 
+## 版权
+
+© 2026 落鸿。作者自己创作的部分**保留所有权利**，完整说明见 [LICENSE](LICENSE)。
+
+- 欢迎免费游玩、分享网址，也欢迎浏览代码。
+- 未经作者书面同意，不得复制、修改、重新发布或用于任何商业用途。想改编或使用，请先在本仓库提 Issue 联系作者。
+- 本游戏完全免费。如果有人向你收费，那与作者无关。
+- 下面列出的第三方素材不受上述限制，仍按各自的许可证使用。
+
+The author's own work is all rights reserved. Third-party assets remain under their original licences.
+
 ## 素材与许可
 
 - 车模 “Car Concept”：Khronos glTF Sample Assets，作者 Eric Chadwick / DGG，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，基于 Unity Fan 的 CC0 模型。已去除标志、减面并增加排气管

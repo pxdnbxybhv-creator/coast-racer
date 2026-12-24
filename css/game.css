@@ -36,6 +36,7 @@ svg path{fill:none;stroke-linejoin:round;stroke-linecap:round}
 .sw button{height:46px;border:0;background:var(--c);position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .sw button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:3px;background:var(--ink)}
 .cta{position:sticky;bottom:calc(-1.4rem - var(--sb));margin:auto -2rem calc(-1.4rem - var(--sb));padding:.8rem 2rem calc(1.4rem + var(--sb))!important;background:var(--paper);display:grid;grid-template-columns:1fr auto;gap:.6rem;padding-top:.5rem}
+.credit{grid-column:1/-1;margin:-.1rem 0 -.5rem;text-align:center;font-size:.78rem;line-height:1.3;color:var(--soft)}
 .go,.gh{min-height:56px;border:0;padding:0 1.3rem;font-weight:600;font-size:1.06rem}
 .go{background:var(--verm);color:#fff8ef}
 .go:active{background:#a92f1a}
